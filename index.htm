@@ -1,0 +1,195 @@
+import React, { useMemo, useState } from "react";
+import {
+  SafeAreaView, View, Text, TextInput, ScrollView,
+  TouchableOpacity, StyleSheet, I18nManager, Alert
+} from "react-native";
+import { StatusBar } from "expo-status-bar";
+
+const COPY = {
+  FR: {
+    tagline: "Trouvez un artisan de confiance.",
+    subtitle: "Des professionnels près de chez vous.",
+    search: "Rechercher un métier ou un service",
+    categories: "Explorer les services",
+    pros: "Artisans à découvrir",
+    location: "Casablanca, Maroc",
+    all: "Tous",
+    plumbing: "Plomberie", electric: "Électricité",
+    painting: "Peinture", carpentry: "Menuiserie",
+    cooling: "Climatisation", locksmith: "Serrurerie",
+    profile: "Profil bientôt disponible",
+    role: "Je suis", client: "Client", artisan: "Artisan",
+    join: "Rejoindre FIXO", notice: "Version de démonstration"
+  },
+  EN: {
+    tagline: "Find an artisan you can trust.",
+    subtitle: "Skilled professionals near you.",
+    search: "Search a trade or service",
+    categories: "Explore services", pros: "Artisans to discover",
+    location: "Casablanca, Morocco", all: "All",
+    plumbing: "Plumbing", electric: "Electrical",
+    painting: "Painting", carpentry: "Carpentry",
+    cooling: "Air conditioning", locksmith: "Locksmith",
+    profile: "Profile coming soon", role: "I am a",
+    client: "Customer", artisan: "Artisan", join: "Join FIXO",
+    notice: "Demo version"
+  },
+  AR: {
+    tagline: "اعثر على حرفي تثق به.",
+    subtitle: "مهنيون بالقرب منك.",
+    search: "ابحث عن مهنة أو خدمة",
+    categories: "اكتشف الخدمات", pros: "حرفيون للتعرّف عليهم",
+    location: "الدار البيضاء، المغرب", all: "الكل",
+    plumbing: "السباكة", electric: "الكهرباء",
+    painting: "الصباغة", carpentry: "النجارة",
+    cooling: "التكييف", locksmith: "الأقفال",
+    profile: "الملف الشخصي قريباً", role: "أنا",
+    client: "زبون", artisan: "حرفي", join: "انضم إلى FIXO",
+    notice: "نسخة تجريبية"
+  }
+};
+
+const ITEMS = [
+  ["🔧", "plumbing"], ["⚡", "electric"], ["🎨", "painting"],
+  ["🪚", "carpentry"], ["❄️", "cooling"], ["🔑", "locksmith"]
+];
+
+export default function App() {
+  const [lang, setLang] = useState("FR");
+  const [query, setQuery] = useState("");
+  const [role, setRole] = useState("client");
+  const t = COPY[lang];
+  const rtl = lang === "AR";
+
+  const categories = useMemo(() => ITEMS.filter(([emoji, key]) =>
+    t[key].toLowerCase().includes(query.toLowerCase())
+  ), [query, t]);
+
+  const comingSoon = () => Alert.alert("FIXO", t.profile);
+
+  return (
+    <SafeAreaView style={styles.safe}>
+      <StatusBar style="light" />
+      <ScrollView contentContainerStyle={styles.page}>
+        <View style={styles.hero}>
+          <View style={styles.topline}>
+            <Text style={styles.logo}>FIXO<Text style={styles.dot}>.</Text></Text>
+            <View style={styles.langs}>
+              {["FR", "AR", "EN"].map(x =>
+                <TouchableOpacity key={x} onPress={() => setLang(x)}
+                  style={[styles.lang, lang === x && styles.langActive]}>
+                  <Text style={[styles.langText, lang === x && styles.langTextActive]}>{x}</Text>
+                </TouchableOpacity>
+              )}
+            </View>
+          </View>
+          <Text style={[styles.headline, rtl && styles.rtl]}>{t.tagline}</Text>
+          <Text style={[styles.subheadline, rtl && styles.rtl]}>{t.subtitle}</Text>
+          <View style={styles.location}>
+            <Text style={styles.pin}>⌖</Text>
+            <Text style={styles.locationText}>{t.location}</Text>
+          </View>
+          <TextInput
+            value={query}
+            onChangeText={setQuery}
+            placeholder={t.search}
+            placeholderTextColor="#8290A5"
+            style={[styles.search, rtl && styles.rtl]}
+          />
+        </View>
+
+        <View style={styles.content}>
+          <View style={styles.sectionHead}>
+            <Text style={styles.sectionTitle}>{t.categories}</Text>
+            <Text style={styles.smallLink}>{t.all}</Text>
+          </View>
+          <View style={styles.grid}>
+            {categories.map(([emoji, key]) => (
+              <TouchableOpacity key={key} style={styles.category} onPress={() => setQuery(t[key])}>
+                <Text style={styles.emoji}>{emoji}</Text>
+                <Text style={styles.categoryName}>{t[key]}</Text>
+              </TouchableOpacity>
+            ))}
+            {categories.length === 0 && <Text style={styles.empty}>Aucun service trouvé.</Text>}
+          </View>
+
+          <Text style={styles.sectionTitle}>{t.pros}</Text>
+          <TouchableOpacity style={styles.proCard} onPress={comingSoon}>
+            <View style={styles.avatar}><Text style={styles.avatarText}>FIXO</Text></View>
+            <View style={{flex: 1}}>
+              <Text style={styles.proName}>Votre prochain artisan</Text>
+              <Text style={styles.proMeta}>{t.location} · {t.plumbing}</Text>
+              <Text style={styles.proMeta}>✓ Profil à vérifier</Text>
+            </View>
+            <Text style={styles.chevron}>›</Text>
+          </TouchableOpacity>
+
+          <View style={styles.joinCard}>
+            <Text style={styles.joinTitle}>{t.join}</Text>
+            <Text style={styles.joinSubtitle}>{t.role}</Text>
+            <View style={styles.roleRow}>
+              {[["client", t.client], ["artisan", t.artisan]].map(([value, label]) =>
+                <TouchableOpacity key={value}
+                  onPress={() => setRole(value)}
+                  style={[styles.roleButton, role === value && styles.roleSelected]}>
+                  <Text style={[styles.roleText, role === value && styles.roleTextSelected]}>{label}</Text>
+                </TouchableOpacity>
+              )}
+            </View>
+            <TouchableOpacity style={styles.primaryButton} onPress={comingSoon}>
+              <Text style={styles.primaryText}>{t.join}</Text>
+            </TouchableOpacity>
+          </View>
+          <Text style={styles.disclaimer}>{t.notice} · Les profils affichés ne sont pas de vrais artisans.</Text>
+        </View>
+      </ScrollView>
+    </SafeAreaView>
+  );
+}
+
+const styles = StyleSheet.create({
+  safe: { flex: 1, backgroundColor: "#F4F7FB" },
+  page: { paddingBottom: 30 },
+  hero: { backgroundColor: "#101D35", paddingHorizontal: 22, paddingTop: 20, paddingBottom: 28, borderBottomLeftRadius: 28, borderBottomRightRadius: 28 },
+  topline: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
+  logo: { color: "#FFFFFF", fontSize: 31, fontWeight: "900", letterSpacing: 1 },
+  dot: { color: "#3B82F6" },
+  langs: { flexDirection: "row", gap: 6 },
+  lang: { paddingHorizontal: 9, paddingVertical: 7, borderRadius: 8, backgroundColor: "#233550" },
+  langActive: { backgroundColor: "#3B82F6" },
+  langText: { color: "#C8D3E2", fontSize: 11, fontWeight: "700" },
+  langTextActive: { color: "white" },
+  headline: { color: "white", fontSize: 29, fontWeight: "800", marginTop: 34, lineHeight: 36 },
+  subheadline: { color: "#C6D3E6", fontSize: 14, marginTop: 9 },
+  rtl: { textAlign: "right" },
+  location: { flexDirection: "row", alignItems: "center", marginTop: 22, gap: 7 },
+  pin: { color: "#60A5FA", fontSize: 19 },
+  locationText: { color: "#D8E2F0", fontSize: 12 },
+  search: { backgroundColor: "white", borderRadius: 13, paddingHorizontal: 16, paddingVertical: 15, marginTop: 15, fontSize: 14, color: "#14233A" },
+  content: { paddingHorizontal: 20, paddingTop: 25 },
+  sectionHead: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 15 },
+  sectionTitle: { color: "#14233A", fontSize: 19, fontWeight: "800", marginBottom: 15 },
+  smallLink: { color: "#3478E5", fontSize: 12, fontWeight: "700" },
+  grid: { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", rowGap: 11, marginBottom: 27 },
+  category: { width: "31.5%", backgroundColor: "white", borderRadius: 15, paddingVertical: 17, alignItems: "center", borderWidth: 1, borderColor: "#E8EDF4" },
+  emoji: { fontSize: 26, marginBottom: 8 },
+  categoryName: { color: "#26364D", fontSize: 11, fontWeight: "700", textAlign: "center" },
+  empty: { color: "#64748B", padding: 12 },
+  proCard: { flexDirection: "row", alignItems: "center", gap: 12, backgroundColor: "white", padding: 15, borderRadius: 16, borderWidth: 1, borderColor: "#E8EDF4" },
+  avatar: { width: 49, height: 49, borderRadius: 15, backgroundColor: "#E7F0FF", alignItems: "center", justifyContent: "center" },
+  avatarText: { color: "#2563EB", fontWeight: "900", fontSize: 12 },
+  proName: { color: "#14233A", fontWeight: "800", fontSize: 13 },
+  proMeta: { color: "#738198", fontSize: 11, marginTop: 4 },
+  chevron: { color: "#3478E5", fontSize: 27 },
+  joinCard: { backgroundColor: "#EAF1FC", borderRadius: 18, padding: 18, marginTop: 23 },
+  joinTitle: { color: "#14233A", fontSize: 19, fontWeight: "800" },
+  joinSubtitle: { color: "#64748B", fontSize: 12, marginTop: 5 },
+  roleRow: { flexDirection: "row", gap: 9, marginTop: 13 },
+  roleButton: { padding: 10, borderRadius: 10, backgroundColor: "white", flex: 1, alignItems: "center" },
+  roleSelected: { backgroundColor: "#D8E7FF", borderWidth: 1, borderColor: "#3B82F6" },
+  roleText: { color: "#42536B", fontWeight: "700", fontSize: 12 },
+  roleTextSelected: { color: "#1D4ED8" },
+  primaryButton: { backgroundColor: "#2563EB", padding: 14, borderRadius: 11, alignItems: "center", marginTop: 13 },
+  primaryText: { color: "white", fontWeight: "800" },
+  disclaimer: { color: "#8995A7", textAlign: "center", fontSize: 10, marginTop: 18 }
+});
